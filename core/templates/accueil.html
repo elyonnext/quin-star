@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block c %}<h1>Tableau de bord</h1>
+<form><p>Du <input type="date" name="du" value="{{du|date:'Y-m-d'}}"> au <input type="date" name="au" value="{{au|date:'Y-m-d'}}"> <button>Filtrer</button></p></form>
+<p><a href="?du={{jour|date:'Y-m-d'}}">Aujourd’hui</a> · <a href="?du={{hier|date:'Y-m-d'}}">Hier</a> · <a href="?du={{mois|date:'Y-m-d'}}&au={{jour|date:'Y-m-d'}}">Ce mois</a></p>
+<p><b>Période : {{du|date:"d/m/Y"}} au {{au|date:"d/m/Y"}}</b></p>
+<div class="cartes">{% for t, val in cartes %}<div>{{t}}<h2>{{val}}</h2></div>{% endfor %}</div>
+<h2>Articles vendus</h2><div class="scroll"><table><tr><th>Article</th><th>Quantité</th><th>Montant</th></tr>
+{% for a in articles %}<tr><td>{{a.designation}}</td><td>{{a.q}} {{a.product__unite}}</td><td>{{a.t}} {{a.sale__devise}}</td></tr>{% empty %}<tr><td colspan="3">Aucune vente sur cette période.</td></tr>{% endfor %}</table></div>
+<h2>Factures de la période</h2><div class="scroll"><table><tr><th>N° facture</th><th>Date</th><th>Client</th><th>Total</th><th>Payé</th><th>Solde</th></tr>
+{% for v in ventes %}<tr><td><a href="/ventes/{{v.pk}}/">{{v.numero}}</a></td><td>{{v.date|date:"d/m/Y H:i"}}</td><td>{{v.client|default:"Comptant"}}</td><td>{{v.total}} {{v.devise}}</td><td>{{v.paye}}</td><td>{{v.solde}}</td></tr>{% empty %}<tr><td colspan="6">Aucune vente.</td></tr>{% endfor %}</table></div>
+<h2>Stock à surveiller</h2><div class="scroll"><table><tr><th>Produit</th><th>Stock restant</th><th>Seuil minimum</th></tr>
+{% for p in alertes %}<tr><td>{{p.nom}}</td><td>{{p.stock}} {{p.unite}}</td><td>{{p.seuil}}</td></tr>{% empty %}<tr><td colspan="3">Aucune alerte.</td></tr>{% endfor %}</table></div>{% endblock %}

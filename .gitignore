@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+motdepasse_postgres.txt
+secret.key
+media/

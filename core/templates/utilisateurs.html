@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block c %}<h1>{% if pk %}Modifier un utilisateur{% else %}Ajouter un utilisateur{% endif %}</h1>
+<form method="post">{% csrf_token %}{{form.as_p}}<button>Enregistrer</button></form>
+<h2>Personnel</h2><div class="scroll"><table><tr><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>État</th><th></th></tr>
+{% for u in liste %}<tr><td>{{u.nom_affiche}}</td><td>{{u.phone}}</td><td>{{u.get_role_display}}</td><td>{{u.is_active|yesno:"Actif,Désactivé"}}</td><td><a href="/utilisateurs/{{u.pk}}/">Modifier</a></td></tr>{% endfor %}</table></div>{% endblock %}

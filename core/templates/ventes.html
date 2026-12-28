@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block c %}<h1>Nouvelle vente</h1>
+<form method="post">{% csrf_token %}
+<div id="lignes"><p><select name="produit"><option value="">Choisir un article</option>{% for p in produits %}<option value="{{p.pk}}">{{p}}</option>{% endfor %}</select>
+<input name="quantite" type="number" step="0.01" min="0.01" placeholder="Quantité"></p></div>
+<p><button type="button" onclick="const l=document.getElementById('lignes');const n=l.firstElementChild.cloneNode(true);n.querySelector('input').value='';l.appendChild(n)">Ajouter un article</button></p>
+<p><input name="client" placeholder="Client (obligatoire si crédit)"> <input name="paye" type="number" step="0.01" min="0" placeholder="Montant payé">
+<select name="mode">{% for k, n in modes %}<option>{{k}}</option>{% endfor %}</select></p>
+<p>Laissez le montant à 0 pour une vente entièrement à crédit.</p><button>Valider la vente</button></form>
+<h2>Factures</h2><div class="scroll"><table><tr><th>N° facture</th><th>Date</th><th>Client</th><th>Total</th><th>Payé</th><th>Solde</th></tr>
+{% for v in liste %}<tr><td><a href="/ventes/{{v.pk}}/">{{v.numero}}</a></td><td>{{v.date|date:"d/m/Y H:i"}}</td><td>{{v.client|default:"Comptant"}}</td><td>{{v.total}} {{v.devise}}</td><td>{{v.paye}}</td><td>{{v.solde}}</td></tr>{% empty %}<tr><td colspan="6">Aucune vente.</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block c %}<h1>Connexion</h1>
+<form method="post">{% csrf_token %}<p><input name="identifiant" placeholder="E-mail ou téléphone" required></p>
+<p><input type="password" name="mot_de_passe" placeholder="Mot de passe" required></p><button>Se connecter</button></form>
+<p><a href="/inscription/">Enregistrer ma quincaillerie</a></p>{% endblock %}

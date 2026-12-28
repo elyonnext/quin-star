@@ -1,0 +1,17 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quin Stars</title>
+<style>
+body{margin:0;font:15px "Segoe UI",sans-serif;background:#eef1f3;color:#17232b}
+header{background:#1f3a4d;color:#fff;padding:10px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-bottom:5px solid #f2b705}
+header a{color:#fff}header img{height:40px}main{max-width:1000px;margin:auto;padding:20px}
+input,select,button{font:inherit;padding:7px;border:1px solid #9aa8b1;border-radius:3px;max-width:100%}
+button{background:#f2b705;border-color:#c99700;font-weight:600;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;border-bottom:1px solid #d5dde1;text-align:left}
+.cartes{display:flex;gap:12px;flex-wrap:wrap}.cartes div{background:#fff;border-left:5px solid #1f3a4d;padding:12px;flex:1;min-width:190px}
+.msg{background:#fff3c4;padding:10px}
+.scroll{max-height:320px;overflow:auto;background:#fff;border:1px solid #9aa8b1}.scroll th{position:sticky;top:0;background:#1f3a4d;color:#fff}
+</style>
+<header><b>Quin Stars</b>{% if user.shop %}{% if user.shop.logo %}<img src="{{user.shop.logo.url}}" alt="">{% endif %}<b>{{user.shop.nom}}</b>
+<a href="/">Tableau de bord</a>{% if user.role != "vendeur" %}<a href="/produits/">Produits</a><a href="/stock/">Stock</a>{% endif %}<a href="/ventes/">Ventes</a><a href="/caisse/">Caisse</a>{% if user.role == "proprietaire" %}<a href="/utilisateurs/">Utilisateurs</a>{% endif %}<span>{{user.nom_affiche}}</span>
+<form method="post" action="/deconnexion/">{% csrf_token %}<button>Se déconnecter</button></form>{% endif %}</header>
+<main>{% for m in messages %}<p class="msg">{{m}}</p>{% endfor %}{% block c %}{% endblock %}</main></html>

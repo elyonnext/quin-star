@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block c %}<h1>Caisse</h1>
+<div class="cartes">{% for d, s in soldes.items %}<div>Solde actuel {{d}}<h2>{{s}}</h2></div>{% endfor %}</div>
+<h2>Nouvelle opération</h2><form method="post">{% csrf_token %}{{form.as_p}}<button>Enregistrer</button></form>
+<h2>Journal de caisse</h2><form><p>Du <input type="date" name="du" value="{{du|date:'Y-m-d'}}"> au <input type="date" name="au" value="{{au|date:'Y-m-d'}}"> <button>Filtrer</button></p></form>
+<div class="scroll"><table><tr><th>Date</th><th>Libellé</th><th>Utilisateur</th><th>Devise</th><th>Encaissement</th><th>Décaissement</th><th>Solde</th></tr>
+{% for x in lignes %}<tr><td>{{x.date|date:"d/m/Y H:i"}}</td><td>{{x.libelle}}</td><td>{{x.user.nom_affiche}}</td><td>{{x.devise}}</td><td>{% if x.entree %}{{x.montant}}{% endif %}</td><td>{% if not x.entree %}{{x.montant}}{% endif %}</td><td>{{x.apres}}</td></tr>{% empty %}<tr><td colspan="7">Aucune opération sur cette période.</td></tr>{% endfor %}</table></div>{% endblock %}

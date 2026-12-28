@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block c %}<h1>{{v.numero}}</h1><p>Total {{v.total}} {{v.devise}}, payé {{v.paye}}, solde {{v.solde}}</p>
+<p><a href="/ventes/{{v.pk}}/pdf/" target="_blank">Ouvrir la facture PDF (imprimer ou télécharger)</a></p>
+{% if v.solde > 0 %}<form method="post">{% csrf_token %}<input name="paye" type="number" step="0.01" min="0.01" max="{{v.solde|stringformat:'s'}}" required placeholder="Montant reçu">
+<select name="mode">{% for k, n in modes %}<option>{{k}}</option>{% endfor %}</select> <button>Enregistrer le paiement</button></form>{% endif %}{% endblock %}
