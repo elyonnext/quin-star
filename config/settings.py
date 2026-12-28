@@ -13,6 +13,10 @@ DEBUG = not EN_LIGNE
 domaine = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "")
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"] + ([domaine] if domaine else [])
 CSRF_TRUSTED_ORIGINS = [f"https://{domaine}"] if domaine else []
+
+ALLOWED_HOSTS.append("quin-star.up.railway.app")
+CSRF_TRUSTED_ORIGINS.append("https://quin-star.up.railway.app")
+
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = EN_LIGNE
 INSTALLED_APPS = ["django.contrib." + a for a in ("auth", "contenttypes", "sessions", "messages", "staticfiles")] + ["core"]
