@@ -20,6 +20,7 @@ urlpatterns = [
     path("utilisateurs/<int:pk>/", k.utilisateurs, name="utilisateur"),
     path("ventes/", v.ventes, name="ventes"),
     path("ventes/<int:pk>/", v.vente, name="vente"),
+    path("ventes/<int:pk>/ticket/", v.ticket, name="ticket"),
     path("ventes/<int:pk>/pdf/", v.facture, name="facture"),
     re_path(r"^media/(?P<path>logos/.+)$", serve, {"document_root": settings.MEDIA_ROOT}),
 ]

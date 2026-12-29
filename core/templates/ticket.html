@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Ticket {{v.numero}}</title>
+<style>
+@page{margin:0}
+body{width:70mm;margin:0;padding:2mm 0 8mm 1mm;font:12px Arial,sans-serif;color:#000}
+.c{text-align:center}.d{text-align:right}img{max-width:35mm;max-height:20mm;filter:grayscale(1)}
+table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:1px 0;overflow-wrap:anywhere}
+hr{border:0;border-top:1px dashed #000}b.t{font-size:15px}
+@media print{.ecran{display:none}}
+</style>
+<p class="ecran"><button onclick="window.print()">Imprimer le ticket</button> <a href="/ventes/{{v.pk}}/">Retour</a></p>
+<div class="c">{% if v.shop.logo %}<img src="{{v.shop.logo.url}}" alt=""><br>{% endif %}<b class="t">{{v.shop.nom}}</b><br>{{v.shop.adresse}}<br>Tél. : {{v.shop.telephone}}</div><hr>
+Facture {{v.numero}}<br>{{v.date|date:"d/m/Y H:i"}}<br>Client : {{v.client|default:"Comptant"}}<br>Vendeur : {{v.user.nom_affiche}}<hr>
+<table>{% for l in v.lignes.all %}<tr><td colspan="2">{{l.designation}}</td></tr><tr><td>{{l.quantite}} x {{l.prix}}</td><td class="d">{{l.total}}</td></tr>{% endfor %}</table><hr>
+<table><tr><td><b class="t">TOTAL</b></td><td class="d"><b class="t">{{v.total}} {{v.devise}}</b></td></tr><tr><td>Payé</td><td class="d">{{v.paye}} {{v.devise}}</td></tr><tr><td>Solde</td><td class="d">{{v.solde}} {{v.devise}}</td></tr></table><hr>
+<div class="c">{{v.shop.pied_facture}}</div></html>

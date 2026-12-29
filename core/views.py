@@ -206,6 +206,10 @@ def vente(request, pk):
     return render(request, "vente.html", {"v": sale, "modes": MODES})
 
 @prive
+def ticket(request, pk):
+    return render(request, "ticket.html", {"v": get_object_or_404(Sale, pk=pk, shop=request.user.shop)})
+
+@prive
 def facture(request, pk):
     v = get_object_or_404(Sale, pk=pk, shop=request.user.shop)
     return FileResponse(facture_pdf(v), filename=f"{v.numero}.pdf", content_type="application/pdf")
