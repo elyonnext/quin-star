@@ -1,12 +1,22 @@
 from django.contrib.auth.models import AbstractUser
+from datetime import timedelta
 from django.db import models as m, transaction
+from django.utils import timezone
 
 DEVISES = [("CDF", "CDF"), ("USD", "USD")]
 MODES = [(x, x) for x in ("Espèces", "Mobile Money", "Virement")]
 def montant(**kw):
     return m.DecimalField(max_digits=16, decimal_places=2, **kw)
 
+def fin_essai():
+    return timezone.localdate() + timedelta(days=14)
+
 class Shop(m.Model):
+    actif = m.BooleanField(default=True)
+    abonnement_fin = m.DateField(default=fin_essai)
+    @property
+    def expire(self):
+        return self.abonnement_fin < timezone.localdate()
     nom = m.CharField("Nom de la quincaillerie", max_length=120)
     adresse = m.CharField(max_length=200)
     telephone = m.CharField("Téléphone", max_length=30)
@@ -108,3 +118,17 @@ def soldes(shop):
     for devise, entree, somme in CashEntry.objects.filter(shop=shop).values_list("devise", "entree", "montant"):
         total[devise] += somme if entree else -somme
     return total
+
+class Abonnement(m.Model):
+    shop = m.ForeignKey(Shop, m.PROTECT)
+    mois = m.PositiveSmallIntegerField()
+    montant = montant()
+    reference = m.CharField(max_length=80)
+    statut = m.CharField(max_length=10, default="attente", choices=[("attente", "En attente"), ("confirme", "Confirmé"), ("rejete", "Rejeté")])
+    date = m.DateTimeField(auto_now_add=True)
+
+class ActionAdmin(m.Model):
+    user = m.ForeignKey(User, m.PROTECT)
+    shop = m.ForeignKey(Shop, m.PROTECT)
+    action = m.CharField(max_length=200)
+    date = m.DateTimeField(auto_now_add=True)

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block c %}<h1>Abonnement</h1><p>Valable jusqu’au <b>{{user.shop.abonnement_fin|date:"d/m/Y"}}</b></p><p>{{instructions}}</p>
+<form method="post">{% csrf_token %}<select name="mois">{% for n, p in offres %}<option value="{{n}}">{{n}} mois : {{p}} USD</option>{% endfor %}</select>
+<input name="reference" required placeholder="Référence de la transaction"> <button>Déclarer mon paiement</button></form>
+<div class="scroll"><table><tr><th>Date</th><th>Durée</th><th>Montant</th><th>Référence</th><th>État</th></tr>{% for x in liste %}<tr><td>{{x.date|date:"d/m/Y"}}</td><td>{{x.mois}} mois</td><td>{{x.montant}} USD</td><td>{{x.reference}}</td><td>{{x.get_statut_display}}</td></tr>{% endfor %}</table></div>{% endblock %}

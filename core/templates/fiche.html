@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block c %}<h1>{{shop.nom}}</h1><p>Échéance : {{shop.abonnement_fin|date:"d/m/Y"}}. État du compte : {{shop.actif|yesno:"activé,suspendu"}}.</p>
+<form method="post">{% csrf_token %}<button name="action" value="statut">{{shop.actif|yesno:"Suspendre,Réactiver"}}</button> <button name="action" value="offrir">Prolonger d’un mois</button></form>
+<h2>Coordonnées</h2><form method="post">{% csrf_token %}{{form.as_p}}<button name="action" value="infos">Enregistrer</button></form>
+<h2>Utilisateurs</h2><table><tr><th>Nom</th><th>Identifiant</th><th></th></tr>{% for u in membres %}<tr><td>{{u.nom_affiche}}</td><td>{{u.phone}}</td><td><form method="post">{% csrf_token %}<input type="hidden" name="user" value="{{u.pk}}"><button name="action" value="mdp">Réinitialiser le mot de passe</button></form></td></tr>{% endfor %}</table>
+<h2>Historique</h2><div class="scroll"><table>{% for x in actions %}<tr><td>{{x.date|date:"d/m/Y H:i"}}</td><td>{{x.action}}</td></tr>{% endfor %}</table></div>{% endblock %}

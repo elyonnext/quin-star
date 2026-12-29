@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block c %}<h1>Changer mon mot de passe</h1><form method="post">{% csrf_token %}{{form.as_p}}<button>Enregistrer</button></form>{% endblock %}

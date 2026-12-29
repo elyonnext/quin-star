@@ -17,8 +17,16 @@ from .pdf import facture_pdf
 def prive(vue):
     @wraps(vue)
     def f(request, *a, **kw):
-        if not request.user.is_authenticated or not request.user.shop_id:
+        u = request.user
+        if not u.is_authenticated:
             return redirect("connexion")
+        if not u.shop_id:
+            return redirect("plateforme" if u.is_superuser else "connexion")
+        if not u.shop.actif:
+            return render(request, "suspendu.html")
+        if request.method == "POST" and u.shop.expire:
+            messages.error(request, "Abonnement expiré : consultation seulement.")
+            return redirect("abonnement" if u.role == "proprietaire" else "accueil")
         return vue(request, *a, **kw)
     return f
 

@@ -13,5 +13,5 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;bord
 </style>
 <header><b>Quin Stars</b>{% if user.shop %}{% if user.shop.logo %}<img src="{{user.shop.logo.url}}" alt="">{% endif %}<b>{{user.shop.nom}}</b>
 <a href="/">Tableau de bord</a>{% if user.role != "vendeur" %}<a href="/produits/">Produits</a><a href="/stock/">Stock</a>{% endif %}<a href="/ventes/">Ventes</a><a href="/caisse/">Caisse</a>{% if user.role == "proprietaire" %}<a href="/utilisateurs/">Utilisateurs</a>{% endif %}<span>{{user.nom_affiche}}</span>
-<form method="post" action="/deconnexion/">{% csrf_token %}<button>Se déconnecter</button></form>{% endif %}</header>
-<main>{% for m in messages %}<p class="msg">{{m}}</p>{% endfor %}{% block c %}{% endblock %}</main></html>
+<form method="post" action="/deconnexion/">{% csrf_token %}<button>Se déconnecter</button></form>{% endif %}{% if user.shop %}{% if user.role == "proprietaire" %}<a href="/abonnement/">Abonnement</a>{% endif %}<a href="/mot-de-passe/">Mot de passe</a>{% elif user.is_superuser %}<a href="/plateforme/">Plateforme</a><form method="post" action="/deconnexion/">{% csrf_token %}<button>Se déconnecter</button></form>{% endif %}</header>
+<main>{% if user.shop.expire %}<p class="msg">Abonnement expiré le {{user.shop.abonnement_fin|date:"d/m/Y"}} : consultation seulement.</p>{% endif %}{% for m in messages %}<p class="msg">{{m}}</p>{% endfor %}{% block c %}{% endblock %}</main></html>
