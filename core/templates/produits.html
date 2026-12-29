@@ -2,5 +2,5 @@
 <p>{% if pk %}Code : <b>{{form.instance.reference}}</b>{% else %}Le code du produit est attribué automatiquement.{% endif %}</p>
 <form method="post">{% csrf_token %}{{form.as_p}}<button>Enregistrer le produit</button></form>
 <form><p><input name="q" value="{{q}}" placeholder="Nom du produit"> <button>Rechercher</button></p></form>
-<table><tr><th>Code</th><th>Désignation</th><th>Prix</th><th>Stock</th><th></th></tr>
-{% for p in liste %}<tr><td>{{p.reference}}</td><td>{{p.nom}}</td><td>{{p.prix_vente}} {{p.devise}}</td><td>{{p.stock}} {{p.unite}}</td><td><a href="/produits/{{p.pk}}/">Modifier</a></td></tr>{% endfor %}</table>{% endblock %}
+<div class="scroll s15"><table><tr><th>Code</th><th>Désignation</th><th>Prix</th><th>Stock</th><th></th></tr>
+{% for p in liste %}<tr><td>{{p.reference}}</td><td>{{p.nom}}</td><td>{{p.prix_vente}} {{p.devise}}</td><td>{{p.stock}} {{p.unite}}</td><td><a href="/produits/{{p.pk}}/">Modifier</a></td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,4 +1,12 @@
 {% extends "base.html" %}{% block c %}<h1>Recevoir des marchandises</h1>
+<p><input id="q" class="champ" autocomplete="off" placeholder="Tapez le code ou la désignation du produit"></p><div id="sugg" class="sugg" hidden></div>
 <form method="post">{% csrf_token %}{{form.as_p}}<button>Ajouter au stock</button></form>
+{% include "recherche.html" %}
+<script>
+const cache = document.getElementById('id_produit'), champ = document.getElementById('q');
+const actuel = catalogue.find(p => p.pk == cache.value);
+if (actuel) champ.value = libelle(actuel);
+recherche(champ, document.getElementById('sugg'), p => cache.value = p ? p.pk : '');
+</script>
 <h2>Derniers mouvements</h2><div class="scroll"><table><tr><th>Date</th><th>Produit</th><th>Type</th><th>Quantité</th><th>Motif</th></tr>
 {% for x in mouvements %}<tr><td>{{x.date|date:"d/m/Y H:i"}}</td><td>{{x.product.nom}}</td><td>{% if x.quantite > 0 %}Entrée{% else %}Sortie{% endif %}</td><td>{{x.quantite}} {{x.product.unite}}</td><td>{{x.motif}}</td></tr>{% empty %}<tr><td colspan="5">Aucun mouvement.</td></tr>{% endfor %}</table></div>{% endblock %}

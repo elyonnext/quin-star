@@ -10,6 +10,9 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;bord
 .cartes{display:flex;gap:12px;flex-wrap:wrap}.cartes div{background:#fff;border-left:5px solid #1f3a4d;padding:12px;flex:1;min-width:190px}
 .msg{background:#fff3c4;padding:10px}
 .scroll{max-height:320px;overflow:auto;background:#fff;border:1px solid #9aa8b1}.scroll th{position:sticky;top:0;background:#1f3a4d;color:#fff}
+.scroll{max-height:408px}.scroll.s15{max-height:593px}.scroll td,.scroll th{height:20px}
+.sugg{max-height:260px;overflow:auto;border:1px solid #9aa8b1;background:#fff;max-width:600px}.sugg button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #d5dde1;font-weight:400}
+.champ{width:600px}
 </style>
 <header><b>Quin Stars</b>{% if user.shop %}{% if user.shop.logo %}<img src="{{user.shop.logo.url}}" alt="">{% endif %}<b>{{user.shop.nom}}</b>
 <a href="/">Tableau de bord</a>{% if user.role != "vendeur" %}<a href="/produits/">Produits</a><a href="/stock/">Stock</a>{% endif %}<a href="/ventes/">Ventes</a><a href="/caisse/">Caisse</a>{% if user.role == "proprietaire" %}<a href="/utilisateurs/">Utilisateurs</a>{% endif %}<span>{{user.nom_affiche}}</span>

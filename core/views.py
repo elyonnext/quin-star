@@ -131,7 +131,10 @@ def stock(request):
         messages.success(request, "Stock mis à jour.")
         return redirect("stock")
     mouvements = Movement.objects.filter(product__shop=shop).select_related("product").order_by("-date")[:100]
-    return render(request, "stock.html", {"form": form, "mouvements": mouvements})
+    return render(request, "stock.html", {"form": form, "mouvements": mouvements, "catalogue": catalogue_de(Product.objects.filter(shop=shop))})
+
+def catalogue_de(qs):
+    return list(qs.values("pk", "reference", "nom", "prix_vente", "stock", "unite", "devise"))
 
 def creer_vente(request):
     voulu = {}
@@ -180,7 +183,8 @@ def ventes(request):
         except ValueError as e:
             messages.error(request, str(e))
     shop = request.user.shop
-    return render(request, "ventes.html", {"produits": Product.objects.filter(shop=shop, stock__gt=0), "modes": MODES,
+    return render(request, "ventes.html", {"catalogue": catalogue_de(Product.objects.filter(shop=shop, stock__gt=0)), "modes": MODES,
+        "panier": list(zip(request.POST.getlist("produit"), request.POST.getlist("quantite"))),
         "liste": Sale.objects.filter(shop=shop)[:100]})
 
 @prive

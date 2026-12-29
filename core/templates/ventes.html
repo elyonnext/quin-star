@@ -1,10 +1,52 @@
 {% extends "base.html" %}{% block c %}<h1>Nouvelle vente</h1>
-<form method="post">{% csrf_token %}
-<div id="lignes"><p><select name="produit"><option value="">Choisir un article</option>{% for p in produits %}<option value="{{p.pk}}">{{p}}</option>{% endfor %}</select>
-<input name="quantite" type="number" step="0.01" min="0.01" placeholder="Quantité"></p></div>
-<p><button type="button" onclick="const l=document.getElementById('lignes');const n=l.firstElementChild.cloneNode(true);n.querySelector('input').value='';l.appendChild(n)">Ajouter un article</button></p>
-<p><input name="client" placeholder="Client (obligatoire si crédit)"> <input name="paye" type="number" step="0.01" min="0" placeholder="Montant payé">
-<select name="mode">{% for k, n in modes %}<option>{{k}}</option>{% endfor %}</select></p>
+<p><input id="q" class="champ" autocomplete="off" placeholder="Tapez le code ou la désignation du produit"></p><div id="sugg" class="sugg" hidden></div>
+<p><input id="qte" type="number" step="0.01" min="0.01" placeholder="Quantité"> <button type="button" id="ajouter">Ajouter à la commande</button></p>
+<form method="post" id="vente">{% csrf_token %}
+<div class="scroll"><table><thead><tr><th>Code</th><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>Montant</th><th></th></tr></thead><tbody id="panier"></tbody></table></div>
+<h3 id="total">Total : 0</h3>
+<p><input name="client" value="{{request.POST.client}}" placeholder="Client (obligatoire si crédit)"> <input name="paye" value="{{request.POST.paye}}" type="number" step="0.01" min="0" placeholder="Montant payé">
+<select name="mode">{% for k, n in modes %}<option {% if k == request.POST.mode %}selected{% endif %}>{{k}}</option>{% endfor %}</select></p>
 <p>Laissez le montant à 0 pour une vente entièrement à crédit.</p><button>Valider la vente</button></form>
+{% include "recherche.html" %}{{ panier|json_script:"ancien" }}
+<script>
+const $ = id => document.getElementById(id);
+const commande = new Map();
+let choisi = null;
+recherche($('q'), $('sugg'), p => { choisi = p; if (p) $('qte').focus(); });
+function afficher() {
+  let total = 0, devise = '';
+  $('panier').replaceChildren(...[...commande.values()].map(({p, q}) => {
+    const tr = document.createElement('tr'), montant = Math.round(q * p.prix_vente * 100) / 100;
+    total += montant; devise = p.devise;
+    for (const t of [p.reference, p.nom, q + ' ' + p.unite, p.prix_vente, montant.toFixed(2)]) tr.insertCell().textContent = t;
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Retirer';
+    b.onclick = () => { commande.delete(p.pk); afficher(); };
+    const td = tr.insertCell(); td.append(b);
+    for (const [nom, v] of [['produit', p.pk], ['quantite', q]]) {
+      const i = document.createElement('input'); i.type = 'hidden'; i.name = nom; i.value = v; td.append(i);
+    }
+    return tr;
+  }));
+  $('total').textContent = 'Total : ' + total.toFixed(2) + ' ' + devise;
+}
+function ajouter() {
+  const q = Number($('qte').value);
+  if (!choisi || !(q > 0)) return alert('Choisissez un produit dans la liste et saisissez une quantité.');
+  const somme = q + (commande.get(choisi.pk)?.q || 0);
+  if (somme > Number(choisi.stock)) return alert('Stock insuffisant : ' + choisi.stock + ' disponible.');
+  if ([...commande.values()].some(l => l.p.devise !== choisi.devise)) return alert('Une seule devise par vente.');
+  commande.set(choisi.pk, {p: choisi, q: somme});
+  choisi = null; $('q').value = ''; $('qte').value = ''; $('q').focus(); afficher();
+}
+$('ajouter').onclick = ajouter;
+$('qte').addEventListener('keydown', e => { if (e.key === 'Enter') ajouter(); });
+$('vente').addEventListener('submit', e => { if (!commande.size) { e.preventDefault(); alert('La commande est vide.'); } });
+for (const [id, q] of JSON.parse($('ancien').textContent)) {
+  const p = catalogue.find(x => x.pk == id);
+  if (p) commande.set(p.pk, {p, q: Number(q)});
+}
+afficher();
+</script>
 <h2>Factures</h2><div class="scroll"><table><tr><th>N° facture</th><th>Date</th><th>Client</th><th>Total</th><th>Payé</th><th>Solde</th></tr>
 {% for v in liste %}<tr><td><a href="/ventes/{{v.pk}}/">{{v.numero}}</a></td><td>{{v.date|date:"d/m/Y H:i"}}</td><td>{{v.client|default:"Comptant"}}</td><td>{{v.total}} {{v.devise}}</td><td>{{v.paye}}</td><td>{{v.solde}}</td></tr>{% empty %}<tr><td colspan="6">Aucune vente.</td></tr>{% endfor %}</table></div>{% endblock %}

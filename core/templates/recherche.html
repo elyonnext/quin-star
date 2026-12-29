@@ -1,0 +1,28 @@
+{{ catalogue|json_script:"catalogue" }}
+<script>
+const catalogue = JSON.parse(document.getElementById('catalogue').textContent);
+const simple = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const libelle = p => p.reference + ' - ' + p.nom;
+function recherche(champ, liste, choisir) {
+  let trouves = [];
+  const prendre = p => { champ.value = libelle(p); liste.hidden = true; choisir(p); };
+  champ.addEventListener('input', () => {
+    choisir(null);
+    const mots = simple(champ.value).split(' ').filter(Boolean);
+    trouves = mots.length ? catalogue.filter(p => mots.every(m => simple(libelle(p)).includes(m))).slice(0, 30) : [];
+    liste.replaceChildren(...trouves.map(p => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = libelle(p) + ' (stock ' + p.stock + ' ' + p.unite + ', ' + p.prix_vente + ' ' + p.devise + ')';
+      b.onclick = () => prendre(p);
+      return b;
+    }));
+    if (mots.length && !trouves.length) liste.textContent = 'Aucun produit trouvé.';
+    liste.hidden = !mots.length;
+  });
+  champ.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); if (trouves.length && !liste.hidden) prendre(trouves[0]); }
+    if (e.key === 'Escape') liste.hidden = true;
+  });
+}
+</script>

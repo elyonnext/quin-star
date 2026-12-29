@@ -26,7 +26,7 @@ class ProductForm(forms.ModelForm):
         fields = ["nom", "categorie", "unite", "devise", "prix_vente", "seuil"]
 
 class StockForm(forms.Form):
-    produit = forms.ModelChoiceField(queryset=Product.objects.none())
+    produit = forms.ModelChoiceField(queryset=Product.objects.none(), widget=forms.HiddenInput, error_messages={"required": "Choisissez un produit dans les suggestions."})
     quantite = forms.DecimalField(label="Quantité reçue", min_value=0.01, decimal_places=2, max_digits=12)
     motif = forms.CharField(label="Fournisseur / motif", max_length=200)
     def __init__(self, shop, *a, **kw):
