@@ -13,6 +13,7 @@ def fin_essai():
 
 class Shop(m.Model):
     actif = m.BooleanField(default=True)
+    en_attente = m.BooleanField(default=False)
     abonnement_fin = m.DateField(default=fin_essai)
     @property
     def expire(self):

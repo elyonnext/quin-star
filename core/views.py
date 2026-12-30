@@ -22,6 +22,8 @@ def prive(vue):
             return redirect("connexion")
         if not u.shop_id:
             return redirect("plateforme" if u.is_superuser else "connexion")
+        if u.shop.en_attente:
+            return render(request, "attente.html")
         if not u.shop.actif:
             return render(request, "suspendu.html")
         if request.method == "POST" and u.shop.expire:
@@ -55,11 +57,12 @@ def inscription(request):
     if form.is_valid():
         d = form.cleaned_data
         with transaction.atomic():
+            form.instance.en_attente = True
             shop = form.save()
             user = User.objects.create_user(d["email"] or d["telephone"], d["email"], d["mot_de_passe"], shop=shop, phone=d["telephone"])
         login(request, user)
         return redirect("accueil")
-    return render(request, "form.html", {"form": form, "titre": "Enregistrer ma quincaillerie", "bouton": "Créer mon compte"})
+    return render(request, "form.html", {"form": form, "titre": "Enregistrer ma quincaillerie", "bouton": "Envoyer ma demande d’inscription"})
 
 def connexion(request):
     if request.method == "POST":

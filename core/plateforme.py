@@ -11,7 +11,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 from django.views.decorators.http import require_POST
-from .models import Shop, User, Abonnement, ActionAdmin
+from .models import Shop, User, Abonnement, ActionAdmin, fin_essai
 
 DUREES = (1, 2, 3, 6, 12)
 
@@ -49,7 +49,7 @@ def noter(request, shop, action):
 @admin_seul
 def liste(request):
     q = request.GET.get("q", "").strip()
-    shops = Shop.objects.filter(Q(nom__icontains=q) | Q(telephone__icontains=q)).order_by("nom")
+    shops = Shop.objects.filter(Q(nom__icontains=q) | Q(telephone__icontains=q)).order_by("-en_attente", "nom")
     return render(request, "plateforme.html", {"shops": shops, "q": q,
         "attente": Abonnement.objects.filter(statut="attente").select_related("shop")})
 
@@ -62,6 +62,13 @@ def fiche(request, pk):
     if action == "infos" and form.is_valid():
         form.save()
         noter(request, shop, "Coordonnées modifiées")
+        return redirect("fiche", pk)
+    if action == "valider" and shop.en_attente:
+        shop.en_attente, shop.actif = False, True
+        shop.abonnement_fin = fin_essai()
+        shop.save(update_fields=["en_attente", "actif", "abonnement_fin"])
+        noter(request, shop, "Inscription validée")
+        messages.success(request, "Quincaillerie activée.")
         return redirect("fiche", pk)
     if action == "statut":
         shop.actif = not shop.actif
@@ -98,7 +105,7 @@ def decider(request, pk):
 @login_required
 def abonnement(request):
     u = request.user
-    if not u.shop_id or u.role != "proprietaire" or not u.shop.actif:
+    if not u.shop_id or u.role != "proprietaire" or not u.shop.actif or u.shop.en_attente:
         return redirect("accueil")
     if request.method == "POST":
         try:
